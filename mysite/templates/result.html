@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz Result | QuizMaster{% endblock %}
+
+{% block content %}
+<div class="result-card">
+    <h1>Quiz Completed</h1>
+
+    {% if score and total %}
+        <p class="quiz-score">
+            This Quiz Score:
+            <strong>{{ score }} / {{ total }}</strong>
+        </p>
+    {% endif %}
+
+    <p class="total-score">
+        Total Points Earned:
+        <strong>{{ total_score }}</strong>
+    </p>
+
+    <div class="actions">
+        <a href="{% url 'quiz' %}" class="btn primary">Take New Quiz</a>
+        <a href="{% url 'logout' %}" class="btn secondary">Logout</a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .result-card {
+        background: #ffffff;
+        border-radius: 10px;
+        padding: 32px;
+        max-width: 500px;
+        margin: 60px auto;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+
+    .result-card h1 {
+        margin-bottom: 20px;
+        font-size: 26px;
+    }
+
+    .quiz-score,
+    .total-score {
+        font-size: 18px;
+        margin: 12px 0;
+    }
+
+    .total-score strong {
+        color: #2e7d32;
+        font-size: 22px;
+    }
+
+    .actions {
+        margin-top: 28px;
+        display: flex;
+        justify-content: center;
+        gap: 14px;
+    }
+
+    .btn {
+        padding: 10px 18px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .btn.primary {
+        background: #222;
+        color: #fff;
+    }
+
+    .btn.primary:hover {
+        background: #000;
+    }
+
+    .btn.secondary {
+        border: 1px solid #ccc;
+        color: #222;
+        background: #fff;
+    }
+
+    .btn.secondary:hover {
+        background: #f5f5f5;
+    }
+</style>
+{% endblock %}

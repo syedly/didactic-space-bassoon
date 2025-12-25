@@ -1,0 +1,392 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz | QuizMaster{% endblock %}
+
+{% block content %}
+<style>
+.quiz-page-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 20px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* Side ads container */
+.side-ads-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    position: sticky;
+    top: 20px;
+}
+
+/* Side ads - Professional square format */
+.side-ad {
+    width: 300px;
+    min-width: 300px;
+    height: 250px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 500;
+    color: #6c757d;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.side-ad::before {
+    content: "Advertisement";
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #adb5bd;
+    margin-bottom: 10px;
+}
+
+/* Main content area */
+.main-content {
+    width: 700px;
+    min-width: 700px;
+}
+
+/* Top/Bottom ads - Professional banner format */
+.top-ad, .bottom-ad {
+    width: 100%;
+    height: 90px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 500;
+    color: #6c757d;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.top-ad::before, .bottom-ad::before {
+    content: "Advertisement";
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #adb5bd;
+    margin-bottom: 5px;
+}
+
+.bottom-ad {
+    margin-top: 20px;
+    margin-bottom: 0;
+}
+
+/* Quiz card styles */
+.quiz-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 28px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+
+.quiz-title {
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    color: #212529;
+}
+
+.progress-bar {
+    height: 8px;
+    background: #e0e0e0;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: #111;
+    transition: width 0.3s ease;
+}
+
+.question-box {
+    margin-bottom: 30px;
+}
+
+.question-text {
+    font-weight: 600;
+    margin-bottom: 14px;
+    font-size: 18px;
+    color: #212529;
+}
+
+.question-counter {
+    font-weight: 500;
+    margin-bottom: 10px;
+    color: #6c757d;
+    font-size: 14px;
+}
+
+.option {
+    border: 1px solid #e5e5e5;
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.option:hover {
+    border-color: #111;
+    background-color: #f8f9fa;
+}
+
+.option input {
+    accent-color: #000;
+    cursor: pointer;
+}
+
+.actions {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+}
+
+.btn {
+    padding: 10px 22px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    background: #fff;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.btn:hover:not(:disabled) {
+    background: #f8f9fa;
+}
+
+.btn-primary {
+    background: #111;
+    color: #fff;
+    border: none;
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: #000;
+}
+
+.btn:disabled {
+    background: #e9ecef;
+    color: #adb5bd;
+    cursor: not-allowed;
+    border-color: #e9ecef;
+}
+
+.timer {
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: #111;
+    font-size: 16px;
+}
+
+/* Responsive design */
+@media (max-width: 1400px) {
+    .side-ads-container {
+        display: none;
+    }
+    
+    .quiz-page-wrapper {
+        justify-content: center;
+    }
+    
+    .main-content {
+        width: 100%;
+        min-width: auto;
+        max-width: 700px;
+    }
+}
+
+@media (max-width: 768px) {
+    .quiz-page-wrapper {
+        padding: 10px;
+    }
+    
+    .top-ad, .bottom-ad {
+        height: 60px;
+        font-size: 12px;
+    }
+    
+    .quiz-card {
+        padding: 20px;
+    }
+    
+    .quiz-title {
+        font-size: 22px;
+    }
+}
+</style>
+
+<div class="quiz-page-wrapper">
+    <!-- Left Ads -->
+    <div class="side-ads-container">
+        <div class="side-ad">
+            <span>300 x 250</span>
+        </div>
+        <div class="side-ad">
+            <span>300 x 250</span>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Ad -->
+        <div class="top-ad">
+            <span>728 x 90</span>
+        </div>
+
+        <!-- Quiz Card -->
+        <div class="quiz-card">
+            <div class="quiz-title">Quiz</div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <div class="timer" id="timer">Time left: 60s</div>
+
+            <form method="post" id="quizForm">
+                {% csrf_token %}
+
+                {% for question in questions %}
+                    <div class="question-box" data-index="{{ forloop.counter0 }}" style="display: none;">
+                        <div class="question-counter">Question {{ forloop.counter }} of {{ questions|length }}</div>
+                        <div class="question-text">{{ question.text }}</div>
+
+                        {% for option in question.options.all %}
+                            <label class="option">
+                                <input type="radio" name="q{{ question.id }}" value="{{ option.id }}">
+                                {{ option.text }}
+                            </label>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+
+                <div class="actions">
+                    <button type="button" class="btn" id="prevBtn">Previous</button>
+                    <button type="button" class="btn btn-primary" id="nextBtn" disabled>Next</button>
+                    <button type="submit" class="btn btn-primary" id="submitBtn" style="display:none;" disabled>Submit Quiz</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Bottom Ad -->
+        <div class="bottom-ad">
+            <span>728 x 90</span>
+        </div>
+    </div>
+
+    <!-- Right Ads -->
+    <div class="side-ads-container">
+        <div class="side-ad">
+            <span>300 x 250</span>
+        </div>
+        <div class="side-ad">
+            <span>300 x 250</span>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Quiz functionality
+const questions = document.querySelectorAll('.question-box');
+const progressFill = document.getElementById('progressFill');
+const timerEl = document.getElementById('timer');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const submitBtn = document.getElementById('submitBtn');
+const form = document.getElementById('quizForm');
+
+let current = 0;
+let timeLeft = 60;
+let timerInterval;
+
+function showQuestion(index) {
+    questions.forEach((q, i) => q.style.display = i === index ? 'block' : 'none');
+    updateProgress();
+    prevBtn.style.display = index === 0 ? 'none' : 'inline-block';
+    nextBtn.style.display = index === questions.length - 1 ? 'none' : 'inline-block';
+    submitBtn.style.display = index === questions.length - 1 ? 'inline-block' : 'none';
+    resetTimer();
+    nextBtn.disabled = true;
+    submitBtn.disabled = true;
+}
+
+function updateProgress() {
+    const percent = ((current + 1) / questions.length) * 100;
+    progressFill.style.width = percent + "%";
+}
+
+function resetTimer() {
+    clearInterval(timerInterval);
+    timeLeft = 60;
+    timerEl.textContent = `Time left: ${timeLeft}s`;
+    let enableAfter = 30;
+    
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        timerEl.textContent = `Time left: ${timeLeft}s`;
+
+        if (60 - timeLeft >= enableAfter) {
+            if(current < questions.length - 1) {
+                nextBtn.disabled = false;
+            } else {
+                submitBtn.disabled = false;
+            }
+        }
+
+        if(timeLeft <= 0) {
+            clearInterval(timerInterval);
+            if(current < questions.length - 1) {
+                current++;
+                showQuestion(current);
+            } else {
+                form.submit();
+            }
+        }
+    }, 1000);
+}
+
+prevBtn.addEventListener('click', () => {
+    if(current > 0) {
+        current--;
+        showQuestion(current);
+    }
+});
+
+nextBtn.addEventListener('click', () => {
+    if(current < questions.length - 1) {
+        current++;
+        showQuestion(current);
+    }
+});
+
+// Start quiz
+showQuestion(current);
+</script>
+{% endblock %}

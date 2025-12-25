@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz | QuizMaster{% endblock %}
+
+{% block content %}
+<style>
+.quiz-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 28px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    max-width: 700px;
+    margin: auto;
+}
+
+.quiz-title {
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+.progress-bar {
+    height: 8px;
+    background: #e0e0e0;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: #111;
+}
+
+.question-box {
+    margin-bottom: 30px;
+}
+
+.question-text {
+    font-weight: 600;
+    margin-bottom: 14px;
+}
+
+.question-counter {
+    font-weight: 500;
+    margin-bottom: 10px;
+    color: #333;
+}
+
+.option {
+    border: 1px solid #e5e5e5;
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    display: flex;
+    gap: 10px;
+    cursor: pointer;
+}
+
+.option input {
+    accent-color: #000;
+}
+
+.actions {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+}
+
+.btn {
+    padding: 10px 22px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    background: #fff;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.btn-primary {
+    background: #111;
+    color: #fff;
+    border: none;
+}
+
+.btn:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+}
+
+.timer {
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: #111;
+}
+</style>
+
+<div class="quiz-card">
+    <div class="quiz-title">Quiz</div>
+
+    <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="timer" id="timer">Time left: 60s</div>
+
+    <form method="post" id="quizForm">
+        {% csrf_token %}
+
+        {% for question in questions %}
+            <div class="question-box" data-index="{{ forloop.counter0 }}" style="display: none;">
+                <div class="question-counter">Question {{ forloop.counter }} of {{ questions|length }}</div>
+                <div class="question-text">{{ question.text }}</div>
+
+                {% for option in question.options.all %}
+                    <label class="option">
+                        <input type="radio" name="q{{ question.id }}" value="{{ option.id }}">
+                        {{ option.text }}
+                    </label>
+                {% endfor %}
+            </div>
+        {% endfor %}
+
+        <div class="actions">
+            <button type="button" class="btn" id="prevBtn">Previous</button>
+            <button type="button" class="btn btn-primary" id="nextBtn" disabled>Next</button>
+            <button type="submit" class="btn btn-primary" id="submitBtn" style="display:none;" disabled>Submit Quiz</button>
+        </div>
+    </form>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const questions = document.querySelectorAll('.question-box');
+const progressFill = document.getElementById('progressFill');
+const timerEl = document.getElementById('timer');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const submitBtn = document.getElementById('submitBtn');
+const form = document.getElementById('quizForm');
+
+let current = 0;
+let timeLeft = 60; // seconds per question
+let timerInterval;
+
+function showQuestion(index) {
+    questions.forEach((q, i) => q.style.display = i === index ? 'block' : 'none');
+    updateProgress();
+    prevBtn.style.display = index === 0 ? 'none' : 'inline-block';
+    nextBtn.style.display = index === questions.length -1 ? 'none' : 'inline-block';
+    submitBtn.style.display = index === questions.length -1 ? 'inline-block' : 'none';
+    resetTimer();
+    nextBtn.disabled = true;
+    submitBtn.disabled = true;
+}
+
+function updateProgress() {
+    const percent = ((current + 1) / questions.length) * 100;
+    progressFill.style.width = percent + "%";
+}
+
+function resetTimer() {
+    clearInterval(timerInterval);
+    timeLeft = 60;
+    timerEl.textContent = `Time left: ${timeLeft}s`;
+    let enableAfter = 30; // seconds
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        timerEl.textContent = `Time left: ${timeLeft}s`;
+
+        if (60 - timeLeft >= enableAfter) {
+            // Enable buttons after 30 seconds
+            if(current < questions.length -1) nextBtn.disabled = false;
+            else submitBtn.disabled = false;
+        }
+
+        if(timeLeft <= 0){
+            clearInterval(timerInterval);
+            if(current < questions.length -1){
+                current++;
+                showQuestion(current);
+            } else {
+                form.submit();
+            }
+        }
+    }, 1000);
+}
+
+prevBtn.addEventListener('click', () => {
+    if(current > 0){
+        current--;
+        showQuestion(current);
+    }
+});
+
+nextBtn.addEventListener('click', () => {
+    if(current < questions.length -1){
+        current++;
+        showQuestion(current);
+    }
+});
+
+// Start quiz
+showQuestion(current);
+</script>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Message | QuizMaster{% endblock %}
+
+{% block content %}
+<style>
+    .message-card {
+        background: #fff;
+        border-radius: 12px;
+        padding: 32px;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+        text-align: center;
+    }
+
+    .message-text {
+        font-size: 22px;
+        font-weight: 600;
+        margin-bottom: 24px;
+    }
+
+    .actions {
+        display: flex;
+        justify-content: center;
+        gap: 16px;
+    }
+
+    .btn {
+        padding: 10px 22px;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+        background: #fff;
+        cursor: pointer;
+        font-weight: 600;
+        text-decoration: none;
+        color: #111;
+    }
+
+    .btn-primary {
+        background: #111;
+        color: #fff;
+        border: none;
+    }
+</style>
+
+<div class="message-card">
+    <div class="message-text">
+        {{ message }}
+    </div>
+
+    <div class="actions">
+        <a href="{% url 'quiz' %}" class="btn btn-primary">
+            Go Back to Quiz
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}QuizMaster{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f7f7f7;
+            color: #222;
+        }
+
+        /* ===== NAVBAR ===== */
+        .navbar {
+            height: 64px;
+            background: #ffffff;
+            border-bottom: 1px solid #e5e5e5;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+        }
+
+        .logo {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .nav-link {
+            text-decoration: none; /* remove underline */
+            color: #111;           /* text color */
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .nav-link:hover {
+            color: #555;           /* optional hover effect */
+        }
+
+
+        .nav-right {
+            display: flex;
+            gap: 22px;
+            font-size: 14px;
+            align-items: center;
+        }
+
+        .points {
+            font-weight: 600;
+        }
+
+        .logout a {
+            text-decoration: none;
+            color: #111;
+            font-weight: 600;
+        }
+
+        /* ===== PAGE CONTAINER ===== */
+        .page-container {
+            max-width: 900px;
+            margin: 32px auto;
+            padding: 0 16px;
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <div class="logo">🏆 QuizMaster</div>
+
+    <div class="nav-right">
+    <a href="{% url 'quiz' %}" class="nav-link">Quizzes</a>
+    <a href="{% url 'surveys' %}" class="nav-link">Surveys</a>
+    <a href="{% url 'rewards' %}" class="nav-link">Rewards</a>
+
+        {% if request.user.is_authenticated %}
+            <span class="points">Points: {{ user_score }}</span>
+            <span>{{ request.user.username }}</span>
+            <span class="logout">
+                <a href="{% url 'logout' %}">Logout</a>
+            </span>
+        {% endif %}
+    </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="page-container">
+    {% block content %}{% endblock %}
+</div>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>
